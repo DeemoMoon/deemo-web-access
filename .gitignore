@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.log
+tsconfig.tsbuildinfo
+apikey.md
+backups/
+.web-access-data/

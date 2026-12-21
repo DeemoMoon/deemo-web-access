@@ -1,0 +1,3 @@
+# protobufjs 的 postinstall 只打印捐赠提示（不生成代码），装依赖时跳过。
+allowBuilds:
+  protobufjs: false
