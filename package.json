@@ -1,0 +1,20 @@
+{
+	"name": "pi-web-access",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"description": "Pi extension: web_search tool with a manifest-driven multi-engine router",
+	"pi": {
+		"extensions": [
+			"./index.ts"
+		]
+	},
+	"engines": {
+		"node": ">=22.18.0"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-coding-agent": "*",
+		"@earendil-works/pi-tui": "*",
+		"typebox": "*"
+	}
+}
