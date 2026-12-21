@@ -4,6 +4,9 @@
 	"private": true,
 	"type": "module",
 	"description": "Pi extension: web_search tool with a manifest-driven multi-engine router",
+	"pi": {
+		"extensions": ["./index.ts"]
+	},
 	"scripts": {
 		"test": "node --import ./test/isolate-env.ts --test",
 		"test:one": "node --import ./test/isolate-env.ts --test",

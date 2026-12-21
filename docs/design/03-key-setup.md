@@ -35,7 +35,7 @@
 | `src/keys/store.ts` | 文本层：解析 / 编辑 / 原子写 / 掩码 / 输入体检 | 只有 `node:fs` |
 | `src/keys/load.ts` | 环境层：读文件填 `process.env`、记录值的来源 | `contract/capabilities` + store |
 | `src/commands/web-access.ts` | UI 编排：合并面板（配置 key + 用量）、内嵌编辑态、提示 | load + store + manifest 注册表 + usage |
-| `extensions/web-access.ts` | 加载时调一次 `loadKeyFile()`，注册命令 | 以上 |
+| `index.ts` | 加载时调一次 `loadKeyFile()`，注册命令 | 以上 |
 
 判断标准：**TUI 文案与文件格式互不依赖**。想在终端里换一套交互，只改 commands 层；
 想换存储格式（例如加密），只改 store 层。

@@ -18,5 +18,5 @@
 		"types": ["node"],
 		"verbatimModuleSyntax": true
 	},
-	"include": ["src/**/*.ts", "test/**/*.ts", "extensions/**/*.ts", ".pi/**/*.ts"]
+	"include": ["src/**/*.ts", "test/**/*.ts", "index.ts", ".pi/**/*.ts"]
 }

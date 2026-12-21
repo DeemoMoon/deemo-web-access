@@ -18,13 +18,13 @@ import { fileURLToPath } from "node:url";
 
 const SELF = fileURLToPath(import.meta.url);
 const ROOT = resolve(dirname(SELF), "..");
-const SCAN_DIRS = ["src", "extensions", "test"];
+const SCAN_DIRS = ["src", "test"];
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "coverage"]);
 
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const declared = new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})]);
-/** 允许 import `@earendil-works/*` 的目录（Pi 交互层与测试）。 */
-const PI_ALLOW = ["src/tools/", "src/commands/", "extensions/", "test/"];
+/** 除根目录入口外，允许 import Pi 运行时的目录。 */
+const PI_ALLOW = ["src/tools/", "src/commands/", "test/"];
 
 /** 分层规则：目录前缀 → 禁止的相对导入前缀。 */
 const LAYER_BANS = [
@@ -52,7 +52,7 @@ function* walk(dir) {
 	}
 }
 
-const files = SCAN_DIRS.flatMap((d) => [...walk(join(ROOT, d))]);
+const files = [join(ROOT, "index.ts"), ...SCAN_DIRS.flatMap((d) => [...walk(join(ROOT, d))])];
 const problems = [];
 const add = (file, msg) => problems.push({ file: relative(ROOT, file), msg });
 
@@ -110,8 +110,8 @@ for (const file of files) {
 		const base = basePackage(spec);
 		if (!declared.has(base)) add(file, `未在 package.json 声明依赖：${spec}`);
 		// Pi 运行时 pi-coding-agent 只允许交互层/测试；纯工具库 pi-tui 允许（宽度等）。
-		if (base === "@earendil-works/pi-coding-agent" && !PI_ALLOW.some((pre) => rel.startsWith(pre))) {
-			add(file, `分层违规：${rel} 不得 import ${spec}（Pi 运行时仅限 tools/commands/extensions）`);
+		if (base === "@earendil-works/pi-coding-agent" && rel !== "index.ts" && !PI_ALLOW.some((pre) => rel.startsWith(pre))) {
+			add(file, `分层违规：${rel} 不得 import ${spec}（Pi 运行时仅限入口、交互层与测试）`);
 		}
 	}
 

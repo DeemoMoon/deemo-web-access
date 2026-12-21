@@ -788,6 +788,7 @@ if (!usedBackup && outcome.hits.length > 0 && outcome.partialFailures.length ===
 ## 10. 文件清单（**实际状态**）
 
 ```
+index.ts                 ← Pi 扩展入口
 src/
   engines/               ← wire 层：4 个引擎客户端（请求/校验/解析/错误对象）
     primitives.ts        共用原语：asString(trim) / asNumber / isRecord / redactSecret / retryAfterHeader
@@ -853,7 +854,6 @@ src/
     argument-coercion.ts 字符串化数组还原
 
   commands/web-access.ts ← /web-access 面板（配置 + 用量）
-  extensions/web-access.ts ← Pi 扩展入口
 ```
 
 
@@ -864,7 +864,7 @@ src/
 `present/` 覆盖搜索/抓取结果与展示契约；`tools/` 覆盖工具注册面、参数与展示；`keys/`、`usage/`、`commands/` 覆盖配置与用量。
 
 `pnpm run typecheck`（`tsc --noEmit`，strict + `noUncheckedIndexedAccess` + `noUnusedLocals/Parameters`）覆盖
-`src/`、`test/`、`extensions/`、`.pi/`；`pnpm run check` 依次运行 typecheck、static check、test、docs check。
+`src/`、`test/`、`index.ts`、`.pi/`；`pnpm run check` 依次运行 typecheck、static check、test、docs check。
 
 > 落地这套测试时立刻抓到一处潜伏缺陷：`resolveDateBound("2026-11-26 01:02:03")` 被
 > `Date.parse` 按**本地时区**解释（同一输入在不同机器上得到不同时刻）。schema 的 pattern
