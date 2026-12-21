@@ -309,7 +309,7 @@ src/tools/surface-budget.ts        合计 3600 字符的注册面预算（两个
 
 ## 12. 真实联网验证记录（2026-11-27）
 
-密钥来自扩展根目录的 `.web-access-data/web-access.env`（由 `/web-access` 管理，权限 `0600`，不入库）。
+密钥来自 agent 数据目录的 `web-access-data/web-access.env`（由 `/web-access` 管理，权限 `0600`，不入库）。
 
 ### 12.1 逐家结果（DeepSeek 换 key 后复测：**四家全通**）
 

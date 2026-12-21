@@ -18,7 +18,7 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { agentDir, migrateLegacyFile, webAccessDataDir } from "../paths.ts";
+import { agentDir, legacyExtensionDataFile, migrateLegacyFile, webAccessDataDir } from "../paths.ts";
 
 export { agentDir } from "../paths.ts";
 
@@ -26,14 +26,21 @@ export const KEY_FILE_NAME = "web-access.env";
 /** key 文件权限：只允许属主读写。 */
 export const KEY_FILE_MODE = 0o600;
 
-/** 当前版本的 key 文件路径：扩展根目录下的运行时数据目录。 */
+/** 当前版本的 key 文件路径：agent 数据目录下的 web-access.env。 */
 export function defaultKeyFilePath(env: NodeJS.ProcessEnv = process.env): string {
 	return join(webAccessDataDir(env), KEY_FILE_NAME);
 }
 
-/** 迁移旧版本 agent 根目录中的 key 文件，并返回本次实际使用的路径。 */
+/**
+ * 迁移旧版 key 文件，并返回本次实际使用的路径。
+ * 优先使用扩展安装目录内的旧数据，其次使用更早的 agent 根目录文件。
+ */
 export function resolveKeyFilePath(env: NodeJS.ProcessEnv = process.env): string {
-	return migrateLegacyFile(defaultKeyFilePath(env), join(agentDir(env), KEY_FILE_NAME), KEY_FILE_MODE);
+	return migrateLegacyFile(
+		defaultKeyFilePath(env),
+		[legacyExtensionDataFile(KEY_FILE_NAME), join(agentDir(env), KEY_FILE_NAME)],
+		KEY_FILE_MODE,
+	);
 }
 
 export interface ParseProblem {

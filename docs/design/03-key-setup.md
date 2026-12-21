@@ -11,7 +11,7 @@
 > - **D3** API key 输入留在 `/web-access` 当前弹窗内，由 `pi-tui` `Input` 处理光标、粘贴和 IME；当前为明文回显
 > - **D4** `CapabilityManifest` 允许新增**可选**字段 `label` / `docsUrl`（加性变更）
 > - **D5** 不支持 `/web-access set <provider> <key>`（命令行会泄露 key）
-> - **D7** key 文件位于扩展根目录的 `.web-access-data/web-access.env`，不做项目级 `.pi/web-access.env`
+> - **D7** key 文件位于 agent 数据目录 `web-access-data/web-access.env`，不做项目级 `.pi/web-access.env`
 
 ---
 
@@ -42,8 +42,8 @@
 
 ## 3. 文件格式与路径
 
-路径：扩展根目录下的 `.web-access-data/web-access.env`，权限 `0600`，写入走"同目录临时文件 + `rename`"原子替换。
-开发/测试可用 `PI_WEB_ACCESS_DATA_DIR` 覆盖数据目录；旧版本 `<agent-dir>/web-access.env` 会在首次加载时迁移。
+路径：`<agent-dir>/web-access-data/web-access.env`，权限 `0600`，写入走"同目录临时文件 + `rename`"原子替换。
+开发/测试可用 `PI_WEB_ACCESS_DATA_DIR` 覆盖数据目录。旧版本扩展安装目录内的 `.web-access-data/web-access.env` 和更早的 `<agent-dir>/web-access.env` 会在首次加载时按顺序迁移；当前文件已存在时不覆盖、不删除旧文件。
 
 ```dotenv
 # managed by /web-access
@@ -82,7 +82,7 @@ manifest 里新增 `optionalEnv: string[]` 表达这件事，命令层据此：
 ## 4. 优先级与来源追踪
 
 ```
-shell 环境变量  >  `<extension>/.web-access-data/web-access.env`
+shell 环境变量  >  `<agent-dir>/web-access-data/web-access.env`
 ```
 
 加载规则是 `process.env[name] ??= value`。由此产生两件必须显式处理的事：
@@ -141,4 +141,4 @@ shell 环境变量  >  `<extension>/.web-access-data/web-access.env`
 - 文件是明文。它与 shell rc 里的明文同级，只是位置更集中、权限更明确、可被命令管理。
 - `keenable` 的 key 是可选的（`optionalEnv`），所以它不显示"未配置"、也不会因为
   缺 key 而不进候选池；面板里仍可设置/更新。
-- 命令只写扩展自己的 `.web-access-data/web-access.env`（D7）。需要按项目隔离 key 时，用环境变量覆盖即可。
+- 命令只写 agent 数据目录下的 `web-access-data/web-access.env`（D7）。需要按项目隔离 key 时，用环境变量覆盖即可。

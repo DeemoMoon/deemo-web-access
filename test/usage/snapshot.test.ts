@@ -67,12 +67,18 @@ describe("usage snapshot: 读写", () => {
 		assert.deepEqual(readUsageSnapshot(join(tmpdir(), "definitely-missing-xyz.json")), emptySnapshot());
 	});
 
+	test("默认额度文件位于 agent 目录下的 web-access-data", () => {
+		dir = mkdtempSync(join(tmpdir(), "usage-default-"));
+		const resolved = resolveUsageFilePath({ PI_CODING_AGENT_DIR: dir });
+		assert.equal(resolved, join(dir, "web-access-data", "usage.json"));
+	});
+
 	test("旧版 agent 根目录额度文件迁移到扩展数据目录", () => {
 		dir = mkdtempSync(join(tmpdir(), "usage-migrate-"));
 		const legacy = join(dir, "web-access-usage.json");
 		writeFileSync(legacy, serializeUsageSnapshot({ schema: 1, providers: {}, cost: { exa: { month: "2026-12", usd: 1 } } }), { mode: 0o600 });
-		const resolved = resolveUsageFilePath({ PI_CODING_AGENT_DIR: dir, PI_WEB_ACCESS_DATA_DIR: join(dir, ".web-access-data") });
-		assert.equal(resolved, join(dir, ".web-access-data", "usage.json"));
+		const resolved = resolveUsageFilePath({ PI_CODING_AGENT_DIR: dir, PI_WEB_ACCESS_DATA_DIR: join(dir, "web-access-data") });
+		assert.equal(resolved, join(dir, "web-access-data", "usage.json"));
 		assert.deepEqual(readUsageSnapshot(resolved).cost, { exa: { month: "2026-12", usd: 1 } });
 		assert.equal(existsSync(legacy), false);
 	});

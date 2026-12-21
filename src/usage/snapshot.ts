@@ -1,18 +1,18 @@
 /**
- * 额度快照的持久化层（扩展根目录下的 `.web-access-data/usage.json`）。
+ * 额度快照的持久化层（agent 数据目录下的 `web-access-data/usage.json`）。
  *
  * 存在的意义：额度/用量主要靠引擎 API 实时查询，但保留"上次查到的值"能给出
  * **自上次消耗**（以及 API 失败时的"陈旧值"）。这里只做纯解析/序列化 + 原子读写，
  * 不碰网络、不碰 UI，可离线单测。
  *
- * 位置刻意放在扩展根目录下的独立数据目录：同步代码时会显式保留该目录，
- * 它不会进入 Git，也不会被代码更新覆盖。
+ * 位置在扩展安装目录之外：`pi install` 更新时会清理包目录，卸载时删除包目录，
+ * 放在包内会导致 Key/用量丢失。
  */
 
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { agentDir, migrateLegacyFile, webAccessDataDir } from "../paths.ts";
+import { agentDir, legacyExtensionDataFile, migrateLegacyFile, webAccessDataDir } from "../paths.ts";
 import type { CostMap } from "./cost-ledger.ts";
 import type { UsageReading } from "./view.ts";
 
@@ -34,16 +34,19 @@ export function emptySnapshot(): UsageSnapshotFile {
 	return { schema: 1, providers: {} };
 }
 
-/** 当前版本的额度文件路径：扩展根目录下的运行时数据目录。 */
+/** 当前版本的额度文件路径：agent 数据目录下的 usage.json。 */
 export function defaultUsageFilePath(env: NodeJS.ProcessEnv = process.env): string {
 	return join(webAccessDataDir(env), USAGE_FILE_NAME);
 }
 
-/** 迁移旧版本 agent 根目录中的额度文件，并返回本次实际使用的路径。 */
+/**
+ * 迁移旧版额度文件，并返回本次实际使用的路径。
+ * 优先使用扩展安装目录内的旧数据，其次使用更早的 agent 根目录文件。
+ */
 export function resolveUsageFilePath(env: NodeJS.ProcessEnv = process.env): string {
 	return migrateLegacyFile(
 		defaultUsageFilePath(env),
-		join(agentDir(env), LEGACY_USAGE_FILE_NAME),
+		[legacyExtensionDataFile(USAGE_FILE_NAME), join(agentDir(env), LEGACY_USAGE_FILE_NAME)],
 		USAGE_FILE_MODE,
 	);
 }

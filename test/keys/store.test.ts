@@ -193,6 +193,13 @@ describe("路径解析", () => {
 		});
 	});
 
+	test("默认数据目录位于 agent 目录下的 web-access-data", () => {
+		const agent = join(dir, "agent");
+		withEnv({ PI_CODING_AGENT_DIR: agent, PI_WEB_ACCESS_DATA_DIR: undefined }, () => {
+			assert.equal(defaultKeyFilePath(), join(agent, "web-access-data", "web-access.env"));
+		});
+	});
+
 	test("空白的 PI_CODING_AGENT_DIR 视为未设置", () => {
 		withEnv({ PI_CODING_AGENT_DIR: "   " }, () => {
 			assert.match(agentDir(), /\.pi[\\/]agent$/);
@@ -200,7 +207,7 @@ describe("路径解析", () => {
 	});
 
 	test("旧版 agent 根目录 key 文件迁移到扩展数据目录", () => {
-		const dataDir = join(dir, ".web-access-data");
+		const dataDir = join(dir, "web-access-data");
 		const legacy = join(dir, "web-access.env");
 		writeFileSync(legacy, "TAVILY_API_KEY=legacy-value\n", { mode: 0o600 });
 		withEnv({ PI_CODING_AGENT_DIR: dir, PI_WEB_ACCESS_DATA_DIR: dataDir }, () => {

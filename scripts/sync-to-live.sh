@@ -17,16 +17,18 @@
 #   └── src/                        # 仓库 src/ 副本（运行时全部实现）
 #
 # 引擎 key 由扩展自己读：**shell 环境变量优先**（DEEPSEEK_API_KEY / EXA_API_KEY /
-# TAVILY_API_KEY / KEENABLE_API_KEY），其次扩展目录下的 .web-access-data/web-access.env
-#（用 `/web-access` 面板交互式写入，0600）。缺 key 的引擎不进候选池；
-# 本脚本不写、不读任何 key。运行时数据目录会在代码更新时保留。
+# TAVILY_API_KEY / KEENABLE_API_KEY），其次 agent 数据目录下的
+# web-access-data/web-access.env（用 `/web-access` 面板交互式写入，0600）。
+# 缺 key 的引擎不进候选池；本脚本不写、不读任何 key。默认数据目录不在部署目录内，
+# 更新代码不会碰到它；旧版部署目录里的 .web-access-data 仍会临时保留，供扩展首次
+# 加载时自动迁移到新的 agent 数据目录。
 
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 agent="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
 target="$agent/extensions/web-access"
-state_dir=".web-access-data"
+legacy_state_dir=".web-access-data"
 backup_dir="$repo/backups"
 name="web-access"
 
@@ -37,7 +39,7 @@ for arg in "$@"; do
 		--apply) apply=1 ;;
 		--force) force=1 ;;
 		--dry-run) apply=0 ;;
-		-h|--help) sed -n '2,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+		-h|--help) sed -n '2,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
 		*) echo "未知参数：$arg（可用：--apply / --force / --dry-run）" >&2; exit 64 ;;
 	esac
 done
@@ -109,8 +111,8 @@ mkdir -p "$backup_dir"
 state_backup="$(mktemp -d)"
 cleanup_state_backup() { rm -rf "$state_backup"; }
 trap cleanup_state_backup EXIT
-if [ -d "$target/$state_dir" ]; then
-	cp -a "$target/$state_dir" "$state_backup/$state_dir"
+if [ -d "$target/$legacy_state_dir" ]; then
+	cp -a "$target/$legacy_state_dir" "$state_backup/$legacy_state_dir"
 fi
 
 stamp="$(date +%Y%m%d-%H%M%S)"
@@ -127,8 +129,8 @@ for rel in "${files[@]}"; do
 	cp "$repo/$rel" "$target/$rel"
 done
 
-if [ -d "$state_backup/$state_dir" ]; then
-	cp -a "$state_backup/$state_dir" "$target/"
+if [ -d "$state_backup/$legacy_state_dir" ]; then
+	cp -a "$state_backup/$legacy_state_dir" "$target/"
 fi
 
 # 生成的转发入口：真源入口的相对 import 是 ../src/…，所以副本保持仓库的目录层次
@@ -169,6 +171,6 @@ fi
 
 echo "✅ 已上线 ${#files[@]} 个运行时文件（+ 生成的 index.ts）并校验通过"
 echo "   标记写入 $target/.deployed-from"
-echo "   在 pi 里执行 /reload 生效；运行时数据保留在 $target/$state_dir"
-echo "   引擎 key：环境变量优先，其次 $target/$state_dir/web-access.env"
+echo "   在 pi 里执行 /reload 生效；运行时数据位于 $agent/web-access-data"
+echo "   引擎 key：环境变量优先，其次 $agent/web-access-data/web-access.env"
 echo "   （key 用 pi 里的 /web-access 配置）。"
